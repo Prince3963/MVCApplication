@@ -1,0 +1,50 @@
+﻿@model MVC_WebApp.DTOs.AddDoctor
+
+<h2> Add Doctor </h2>
+
+<form asp-controller="Doctor" class="mb-3" asp-action="AddDoctor" method="post">
+
+	<div class="mb-3">
+		<lable asp-for="FullName">
+			Full Name
+		</lable>
+		<input asp-for="FullName"
+			   type="text"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="FullName" />
+	</div>
+
+	<div class="mb-3">
+		<lable asp-for="Specialization">
+			Specialization
+		</lable>
+		<input asp-for="Specialization"
+			   type="text"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="Specialization" />
+	</div>
+
+	<div class="mb-3">
+		<lable asp-for="ConsultationFee">
+			ConsultationFee
+		</lable>
+		<input type="number"
+			   asp-for="ConsultationFee"
+			   step="0.01"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="ConsultationFee" />
+	</div>
+
+	<div class="mb-3">
+		<label asp-for="IsAvailable">
+			IsAvailable
+		</label>
+		<input type="checkbox"
+			   asp-for="IsAvailable" />
+	</div>
+
+	<button class="btn btn-primary">
+		Add Doctor
+	</button>
+
+</form>

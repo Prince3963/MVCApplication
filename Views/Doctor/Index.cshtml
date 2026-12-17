@@ -1,0 +1,37 @@
+﻿@model List<MVC_WebApp.Models.Doctor>
+
+<h2>Doctors List</h2>
+
+<a asp-controller="Doctor" asp-action="AddDoctor" class="btn btn-primary mb-3">Add Doctor</a>
+
+<table class="table">
+	<thead>
+		<tr>
+			<th>Full Name</th>
+			<th>Specialization</th>
+			<th>ConsultationFee</th>
+			<th>IsAvailable</th>
+		</tr>
+	</thead>
+
+	<tbody>
+		@if (Model != null && Model.Any())
+		{
+			@foreach (var doctor in Model)
+			{
+				<tr>
+					<td> @doctor.FullName </td>
+					<td> @doctor.Specialization </td>
+					<td> @doctor.ConsultationFee </td>
+					<td> @(doctor.IsAvailable ? "Available" : "Not Available") </td>
+				</tr>
+			}
+		}
+		else
+		{
+			<tr> 
+				<td> No doctor Found </td>
+			</tr>
+		}
+	</tbody>
+</table>

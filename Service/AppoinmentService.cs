@@ -1,0 +1,76 @@
+﻿using MVC_WebApp.DTOs;
+using MVC_WebApp.HelperService;
+using MVC_WebApp.Models;
+using MVC_WebApp.Repository.Interfaces;
+using MVC_WebApp.Service.Interface;
+
+namespace MVC_WebApp.Service
+{
+    public class AppoinmentService : IAppoinmentService
+    {
+        private readonly IAppoinment appoinmentRepo;
+        private readonly IDoctor doctorRepo;
+        public AppoinmentService(IAppoinment appoinmentRepo, IDoctor doctorRepo)
+        {
+            this.appoinmentRepo = appoinmentRepo;
+            this.doctorRepo = doctorRepo;
+        }
+
+        public async Task<HttpResponse<BookAppointment>> NewAppointment(BookAppointment appointment, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponse<BookAppointment>();
+            try
+            {
+                //Check the appointment date
+                if (appointment.AppointmentDate <= DateTime.Now)
+                {
+                    response.StatusCode = 400;
+                    response.Message = "Appointment date is not valid";
+                    response.Success = false;
+                }
+
+                var doctor = await doctorRepo.DoctorById(appointment.DoctorId, cancellationToken);
+
+                // Check if the doctor exists
+                if (doctor == null)
+                {
+                    response.StatusCode = 404;
+                    response.Message = "Doctor not found.";
+                    response.Success = false;
+                }
+
+                // Doctor is available 
+                if (!doctor.IsAvailable)
+                {
+                    response.StatusCode = 40;
+                    response.Message = "Doctor is not available.";
+                    response.Success = false;
+                }
+
+                var newAppointment = new Appointment
+                {
+                    PatientName = appointment.PatientName,
+                    PatientPhone = appointment.PateintPhone,
+                    AppointmentDate = appointment.AppointmentDate,
+                    Status = appointment.Status,
+                    DoctorId = doctor.Id
+                };
+
+                await appoinmentRepo.newAppointment(newAppointment, cancellationToken);
+
+                response.StatusCode = 201;
+                response.Message = "Appointment booked successfully.";
+                response.Success = true;
+                response.Data = appointment;
+            }
+            catch (Exception ex)
+            {
+                response.StatusCode = 500;
+                response.Message = $"An error occurred while booking the appointment: {ex.Message}";
+                response.Success = false;
+                response.Data = null;
+            }
+            return response;
+        }
+    }
+}
