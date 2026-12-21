@@ -1,4 +1,5 @@
-﻿using MVC_WebApp.DTOs;
+﻿using System.Runtime.Intrinsics.Arm;
+using MVC_WebApp.DTOs;
 using MVC_WebApp.Enum;
 using MVC_WebApp.HelperService;
 using MVC_WebApp.Models;
@@ -107,6 +108,50 @@ namespace MVC_WebApp.Service
             {
                 response.StatusCode = 500;
                 response.Message = $"An error occurred while retrieving the appointment: {ex.Message}";
+                response.Success = false;
+            }
+            return response;
+        }
+
+        public async Task<HttpResponse<UpdateAppointment>> UpdateAppointment(int id, UpdateAppointment appointment, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponse<UpdateAppointment>();
+            try
+            {
+                var existingAppointment = await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+                if (existingAppointment == null)
+                {
+                    response.StatusCode = 404;
+                    response.Message = "Appointment not found.";
+                    response.Success = false;
+                    return response;
+                }
+
+                var existingDoctor = await doctorRepo.DoctorById(appointment.DoctorId, cancellationToken);
+                if (existingDoctor == null)
+                {
+                    response.StatusCode = 404;
+                    response.Message = "Doctor not found.";
+                    response.Success = false;
+                    return response;
+                }
+
+                existingAppointment.PatientName = appointment.PatientName;
+                existingAppointment.PatientPhone = appointment.PatientPhone;
+                existingAppointment.AppointmentDate = appointment.AppointmentDate;
+                existingAppointment.Status = appointment.Status;
+                existingAppointment.DoctorId = int.Parse(existingDoctor.FullName);
+
+                await appoinmentRepo.UpdateAppointment(existingAppointment, cancellationToken);
+
+                response.StatusCode = 200;
+                response.Message = "Appointment updated successfully.";
+                response.Success = true;
+
+            }catch(Exception ex)
+            {
+                response.StatusCode = 500;
+                response.Message = $"An error occurred while updating the appointment: {ex.Message}";
                 response.Success = false;
             }
             return response;

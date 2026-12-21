@@ -51,5 +51,12 @@ namespace MVC_WebApp.Repository
             await dbContext.SaveChangesAsync(cancellationToken);
             return appointment;
         }
+
+        public async Task<Appointment> UpdateAppointment(Appointment appointment, CancellationToken cancellationToken)
+        {
+            dbContext.Appointments.Update(appointment);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return appointment;
+        }
     }
 }

@@ -8,5 +8,7 @@ namespace MVC_WebApp.Repository.Interfaces
         Task<Appointment> newAppointment(Appointment appointment, CancellationToken cancellationToken);
         Task<List<Appointment>> GetAppointments(int? doctorId, AppointmentStatus status, CancellationToken cancellationToken);
         Task<Appointment> GetAppointmentById(int appointmentId, CancellationToken cancellationToken);
+        Task<Appointment> UpdateAppointment(Appointment appointment, CancellationToken cancellationToken);
+        
     }
 }

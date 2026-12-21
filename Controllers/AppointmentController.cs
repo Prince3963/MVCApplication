@@ -73,5 +73,17 @@ namespace MVC_WebApp.Controllers
             }
             return View(result);
         }
+
+        [HttpPut("UpdateAppointment")]
+        public async Task<IActionResult> UpdateAppointment(int id, UpdateAppointment appointment, CancellationToken cancellationToken)
+        {
+            var result = await appoinmentService.UpdateAppointment(id, appointment, cancellationToken);
+            if (!result.Success)
+            {
+                return StatusCode(result.StatusCode, result.Message);
+            }
+
+            return View(result);
+        }
     }
 }
