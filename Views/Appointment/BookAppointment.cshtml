@@ -1,0 +1,65 @@
+﻿@model MVC_WebApp.DTOs.BookAppointment
+
+<h2>Book Appointment</h2>
+
+@if (ViewBag.ErrorMessage != null)
+{
+	<div class="alert alert-danger">
+		@ViewBag.ErrorMessage
+	</div>
+}
+
+<form asp-controller="Appointment" asp-action="BookAppointment" method="post">
+
+	<div class="mb-3">
+		<label asp-for="PatientName">PatientName</label>
+		<input type="text"
+			   asp-for="PatientName"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="PatientName" />
+	</div>
+
+	<div class="mb-3">
+		<label asp-for="DoctorId"> Select Doctor </label>
+		<select asp-for="DoctorId" class="form-select">
+			<option value=""> Select Doctor </option>
+			@foreach (var doctor in ViewBag.Doctors)
+			{
+				<option value="@doctor.Id">
+					@doctor.FullName
+				</option>
+			}
+			)
+		</select>
+		<span class="text-danger" 
+		asp-validation-for="DoctorId" />
+	</div>
+
+	<div class="mb-3">
+		<label asp-for="PateintPhone">PateintPhone</label>
+		<input type="number"
+			   asp-for="PateintPhone"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="PateintPhone" />
+	</div>
+
+	<div class="mb-3">
+		<label asp-for="AppointmentDate">Appointment Date & Time</label>
+
+		<input asp-for="AppointmentDate"
+			   type="datetime-local"
+			   min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+			   class="form-control" />
+
+		<span asp-validation-for="AppointmentDate"
+			  class="text-danger"></span>
+	</div>
+
+	<div class="mb-3">
+		<button class="btn btn-primary">Book Appointment</button>
+	</div>
+</form>
+
+@section Scripts{
+	<partial name="_ValidationScriptsPartial" />
+}

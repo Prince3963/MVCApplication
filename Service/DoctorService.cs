@@ -48,11 +48,13 @@ namespace MVC_WebApp.Service
             try
             {
                 var result = await doctorRepo.GetDoctor(cancellationToken);
+
                 response.Data = result;
                 response.Message = "Data retrived successfully";
                 response.StatusCode = 200;
                 response.Success = true;
-            }catch(Exception ex)
+            }
+            catch(Exception ex)
             {
                 response.StatusCode = 500;
                 response.Message = $"An error occurred while getting the doctor: {ex.Message}";

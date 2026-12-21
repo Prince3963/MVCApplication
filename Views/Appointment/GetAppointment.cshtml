@@ -1,0 +1,110 @@
+﻿@model List<MVC_WebApp.Models.Appointment>
+@using MVC_WebApp.Enum
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Appointment Details</h2>
+    <a asp-controller="Appointment" asp-action="BookAppointment" class="btn btn-primary mb-3">Book Appointment</a>
+</div>
+
+<form asp-controller="Appointment"
+      asp-action="GetAppointment"
+      method="get">
+
+    <div class="row mb-3">
+
+        <div class="col-md-4">
+            <label>Filter by Doctor</label>
+
+            <select name="doctorId" class="form-select">
+                <option value="">All Doctors</option>
+
+                @foreach (var doc in ViewBag.Doctors)
+                {
+                    <option value="@doc.Id"
+                            selected="@(Context.Request.Query["doctorId"] == doc.Id.ToString())">
+                        @doc.FullName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Filter by Status</label>
+
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+
+                @foreach (AppointmentStatus item in ViewBag.Statuses)
+                {
+                    <option value="@item"
+                            selected="@(Context.Request.Query["status"] == item.ToString())">
+                        @item
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary">
+                Filter
+            </button>
+
+            <a asp-action="GetAppointment"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+
+    </div>
+
+</form>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th>Appointment ID</th>
+            <th>Patient Name</th>
+            <th>Patient Phone</th>
+            <th>Doctor Name</th>
+            <th>Specialization</th>
+            <th>Appointment Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td>@appointment.AppointmentId</td>
+                    <td>@appointment.PatientName</td>
+                    <td>@appointment.PatientPhone</td>
+                    <td>@appointment.Doctors?.FullName</td>
+                    <td>@appointment.Doctors?.Specialization</td>
+                    <td>
+                        @appointment.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
+                    </td>
+                    <td>@appointment.Status</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center">
+                    No appointments found.
+                </td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

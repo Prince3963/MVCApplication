@@ -33,7 +33,8 @@ namespace MVC_WebApp.Repository
 
         public async Task<List<Doctor>> GetDoctor(CancellationToken cancellationToken)
         {
-            var result = await dbContext.Doctors.ToListAsync(cancellationToken);
+            var result = await dbContext.Doctors.Where(d => d.IsAvailable == true)
+                .ToListAsync(cancellationToken);
             return result;
         }
     }

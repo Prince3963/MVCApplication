@@ -1,9 +1,12 @@
-﻿using MVC_WebApp.Models;
+﻿using MVC_WebApp.Enum;
+using MVC_WebApp.Models;
 
 namespace MVC_WebApp.Repository.Interfaces
 {
     public interface IAppoinment
     {
         Task<Appointment> newAppointment(Appointment appointment, CancellationToken cancellationToken);
+
+        Task<List<Appointment>> GetAppointments(int? doctorId, AppointmentStatus status, CancellationToken cancellationToken);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using MVC_WebApp.DTOs;
+using MVC_WebApp.Enum;
 using MVC_WebApp.HelperService;
 using MVC_WebApp.Models;
 using MVC_WebApp.Repository.Interfaces;
@@ -27,25 +28,11 @@ namespace MVC_WebApp.Service
                     response.StatusCode = 400;
                     response.Message = "Appointment date is not valid";
                     response.Success = false;
+
+                    return response;
                 }
 
                 var doctor = await doctorRepo.DoctorById(appointment.DoctorId, cancellationToken);
-
-                // Check if the doctor exists
-                if (doctor == null)
-                {
-                    response.StatusCode = 404;
-                    response.Message = "Doctor not found.";
-                    response.Success = false;
-                }
-
-                // Doctor is available 
-                if (!doctor.IsAvailable)
-                {
-                    response.StatusCode = 40;
-                    response.Message = "Doctor is not available.";
-                    response.Success = false;
-                }
 
                 var newAppointment = new Appointment
                 {
@@ -67,6 +54,28 @@ namespace MVC_WebApp.Service
             {
                 response.StatusCode = 500;
                 response.Message = $"An error occurred while booking the appointment: {ex.Message}";
+                response.Success = false;
+                response.Data = null;
+            }
+            return response;
+        }
+
+        public async Task<HttpResponse<List<Appointment>>> GetAppointments(int? doctorId, AppointmentStatus status, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponse<List<Appointment>>();
+            try
+            {
+                var result = await appoinmentRepo.GetAppointments(doctorId, status, cancellationToken);
+
+                response.StatusCode = 200;
+                response.Message = "Appointments retrieved successfully.";
+                response.Success = true;
+                response.Data = result;
+            }
+            catch(Exception ex)
+            {
+                response.StatusCode = 500;
+                response.Message = $"An error occurred while retrieving appointments: {ex.Message}";
                 response.Success = false;
                 response.Data = null;
             }

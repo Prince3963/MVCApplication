@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MVC_WebApp.DTOs
 {
-    public class AddDoctor
+    public class    AddDoctor
     {
         [Required(ErrorMessage = "Doctor name is required")]
         [StringLength(100)]
