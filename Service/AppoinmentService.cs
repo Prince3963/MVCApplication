@@ -81,5 +81,35 @@ namespace MVC_WebApp.Service
             }
             return response;
         }
+
+        public async Task<HttpResponse<Appointment>> GetAppointmentById(int appointmentId, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponse<Appointment>();
+            try
+            {
+                var result = await appoinmentRepo.GetAppointmentById(appointmentId, cancellationToken);
+
+                if (result == null)
+                {
+                    response.StatusCode = 404;
+                    response.Message = "Appointment not found.";
+                    response.Success = false;
+
+                    return response;
+                }
+
+                response.StatusCode = 200;
+                response.Message = "Appointment retrieved successfully.";
+                response.Success = true;
+                response.Data = result;
+            }
+            catch (Exception ex)
+            {
+                response.StatusCode = 500;
+                response.Message = $"An error occurred while retrieving the appointment: {ex.Message}";
+                response.Success = false;
+            }
+            return response;
+        }
     }
 }

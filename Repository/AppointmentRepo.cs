@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using MVC_WebApp.Data;
 using MVC_WebApp.Enum;
 using MVC_WebApp.Models;
@@ -12,6 +13,20 @@ namespace MVC_WebApp.Repository
         public AppointmentRepo(ClinicDbContext dbContext)
         {
             this.dbContext = dbContext;
+        }
+
+        public async Task<Appointment> GetAppointmentById(int appointmentId, CancellationToken cancellationToken)
+        {
+            var appointmentExist = await dbContext.Appointments
+                .Include(d => d.Doctors)
+                .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId, cancellationToken);
+
+            if(appointmentExist == null)
+            {
+                return null;
+            }
+
+            return appointmentExist;
         }
 
         public async Task<List<Appointment>> GetAppointments(int? doctorId, AppointmentStatus status, CancellationToken cancellationToken)

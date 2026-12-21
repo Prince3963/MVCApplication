@@ -62,5 +62,16 @@ namespace MVC_WebApp.Controllers
 
             return View(result.Data);
         }
+
+        [HttpGet("GetAppointmentById")]
+        public async Task<IActionResult> GetAppointmentById(int appointmentId, CancellationToken cancellationToken)
+        {
+            var result = await appoinmentService.GetAppointmentById(appointmentId, cancellationToken);
+            if (!result.Success)
+            {
+                return NotFound();
+            }
+            return View(result);
+        }
     }
 }

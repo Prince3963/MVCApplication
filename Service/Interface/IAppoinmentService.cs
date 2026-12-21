@@ -9,5 +9,6 @@ namespace MVC_WebApp.Service.Interface
     {
         Task<HttpResponse<BookAppointment>> NewAppointment(BookAppointment appointment, CancellationToken cancellationToken);
         Task<HttpResponse<List<Appointment>>> GetAppointments(int? doctorId, AppointmentStatus status, CancellationToken cancellationToken);
+        Task<HttpResponse<Appointment>> GetAppointmentById(int appointmentId, CancellationToken cancellationToken);
     }
 }
