@@ -11,5 +11,6 @@ namespace MVC_WebApp.Service.Interface
         Task<HttpResponse<List<Appointment>>> GetAppointments(int? doctorId, AppointmentStatus status, CancellationToken cancellationToken);
         Task<HttpResponse<Appointment>> GetAppointmentById(int appointmentId, CancellationToken cancellationToken);
         Task<HttpResponse<UpdateAppointment>> UpdateAppointment(int id, UpdateAppointment appointment, CancellationToken cancellationToken);
+        Task<HttpResponse<bool>> DeleteAppointment(int id, CancellationToken cancellationToken);
     }
 }

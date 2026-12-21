@@ -156,5 +156,33 @@ namespace MVC_WebApp.Service
             }
             return response;
         }
+
+        public async Task<HttpResponse<bool>> DeleteAppointment(int id, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponse<bool>();
+            try
+            {
+                var appointmentExist = await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+                if (appointmentExist == null)
+                {
+                    response.StatusCode = 404;
+                    response.Message = "Appointment is not exist";
+                    response.Success = false;
+
+                    return response;
+                }
+                var result = await appoinmentRepo.DeleteAppointment(appointmentExist.AppointmentId, cancellationToken);
+
+                response.Message = "Appointment is successfully deleted";
+                response.Success = true;
+                response.StatusCode = 200;
+            }catch(Exception ex)
+            {
+                response.StatusCode = 500;
+                response.Message = $"An error occur while deleting the Appointment: {ex.Message}";
+                response.Success = false;
+            }
+            return response;
+        }
     }
 }

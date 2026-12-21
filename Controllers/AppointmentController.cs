@@ -85,5 +85,17 @@ namespace MVC_WebApp.Controllers
 
             return View(result);
         }
+
+        [HttpDelete("DeleteAppointment/{id}")]
+        public async Task<IActionResult> DeleteAppointment(int id, CancellationToken cancellationToken)
+        {
+            var result = await appoinmentService.DeleteAppointment(id, cancellationToken);
+            if (!result.Success)
+            {
+                return StatusCode(result.StatusCode, result.Message);
+            }
+
+            return Ok(result);
+        }
     }
 }
