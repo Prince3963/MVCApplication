@@ -15,13 +15,27 @@ namespace MVC_WebApp.Repository
             this.dbContext = dbContext;
         }
 
+        public async Task<bool> DeleteAppointment(int appointmentId, CancellationToken cancellationToken)
+        {
+            var appointment = await dbContext.Appointments.FirstOrDefaultAsync(a => a.AppointmentId == appointmentId, cancellationToken);
+
+            if (appointment == null)
+            {
+                return false;
+            }
+
+            dbContext.Appointments.Remove(appointment);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
         public async Task<Appointment> GetAppointmentById(int appointmentId, CancellationToken cancellationToken)
         {
             var appointmentExist = await dbContext.Appointments
                 .Include(d => d.Doctors)
                 .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId, cancellationToken);
 
-            if(appointmentExist == null)
+            if (appointmentExist == null)
             {
                 return null;
             }

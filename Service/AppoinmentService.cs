@@ -140,7 +140,7 @@ namespace MVC_WebApp.Service
                 existingAppointment.PatientPhone = appointment.PatientPhone;
                 existingAppointment.AppointmentDate = appointment.AppointmentDate;
                 existingAppointment.Status = appointment.Status;
-                existingAppointment.DoctorId = int.Parse(existingDoctor.FullName);
+                existingAppointment.DoctorId = existingDoctor.Id;
 
                 await appoinmentRepo.UpdateAppointment(existingAppointment, cancellationToken);
 
