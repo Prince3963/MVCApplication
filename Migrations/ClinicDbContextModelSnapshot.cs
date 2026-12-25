@@ -67,6 +67,10 @@ namespace MVC_WebApp.Migrations
                     b.Property<decimal>("ConsultationFee")
                         .HasColumnType("decimal(10, 2)");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -74,6 +78,10 @@ namespace MVC_WebApp.Migrations
 
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Specialization")
                         .IsRequired()

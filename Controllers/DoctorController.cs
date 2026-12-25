@@ -42,5 +42,21 @@ namespace MVC_WebApp.Controllers
 
             return View(new List<Doctor>());
         }
+
+        [HttpPost]
+        public async Task<IActionResult> LoginDoctor(Login login, CancellationToken cancellationToken)
+        {
+            var response = await doctorService.LoginDoctor(login, cancellationToken);
+            if (response.Success)
+            {
+                return RedirectToAction("Index", "Doctor");
+            }
+            return View(login);
+        }
+        [HttpGet]
+        public async Task<IActionResult> LoginDoctor(CancellationToken cancellationToken)
+        {
+            return View();
+        }
     }
 }

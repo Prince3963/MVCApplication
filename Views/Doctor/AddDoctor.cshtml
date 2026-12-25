@@ -25,6 +25,26 @@
 	</div>
 
 	<div class="mb-3">
+		<lable asp-for="Email">
+			Email
+		</lable>
+		<input asp-for="Email"
+			   type="text"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="Email" />
+	</div>
+
+	<div class="mb-3">
+		<lable asp-for="Password">
+			Password
+		</lable>
+		<input asp-for="Password"
+			   type="text"
+			   class="form-control" />
+		<span class="text-danger" asp-validation-for="Password" />
+	</div>
+
+	<div class="mb-3">
 		<lable asp-for="ConsultationFee">
 			ConsultationFee
 		</lable>

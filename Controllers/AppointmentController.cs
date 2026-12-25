@@ -1,8 +1,11 @@
-﻿using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using MVC_WebApp.DTOs;
 using MVC_WebApp.Enum;
 using MVC_WebApp.Models;
+using MVC_WebApp.Repository;
+using MVC_WebApp.Repository.Interfaces;
 using MVC_WebApp.Service.Interface;
 
 namespace MVC_WebApp.Controllers
@@ -11,10 +14,21 @@ namespace MVC_WebApp.Controllers
     {
         private readonly IAppoinmentService appoinmentService;
         private readonly IDoctorService doctorService;
-        public AppointmentController(IAppoinmentService appoinmentService, IDoctorService doctorService)
+        private readonly IAppoinment appoinmentRepo;
+
+        public AppointmentController(IAppoinmentService appoinmentService, IDoctorService doctorService, IAppoinment appoinmentRepo)
         {
             this.appoinmentService = appoinmentService;
             this.doctorService = doctorService;
+            this.appoinmentRepo = appoinmentRepo;
+        }
+
+        private async Task LoadEditDropdowns(CancellationToken cancellationToken)
+        {
+            var doctors = await doctorService.GetDoctor(cancellationToken);
+
+            ViewBag.Doctors = doctors.Data ?? new List<Doctor>();
+            ViewBag.Statuses = System.Enum.GetValues<AppointmentStatus>();
         }
 
         [HttpPost]
@@ -23,7 +37,7 @@ namespace MVC_WebApp.Controllers
             var response = await appoinmentService.NewAppointment(appointmenr, cancellationToken);
             if (response.Success)
             {
-                return RedirectToAction("Index");
+                return RedirectToAction("GetAppointment");
             }
 
             // Reload doctors if booking fails
@@ -63,39 +77,98 @@ namespace MVC_WebApp.Controllers
             return View(result.Data);
         }
 
-        [HttpGet("GetAppointmentById")]
-        public async Task<IActionResult> GetAppointmentById(int appointmentId, CancellationToken cancellationToken)
+        //Edit Appointment
+        [HttpGet]
+        public async Task<IActionResult> EditAppointment(int id, CancellationToken cancellationToken)
         {
-            var result = await appoinmentService.GetAppointmentById(appointmentId, cancellationToken);
-            if (!result.Success)
+            var appointment = await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+
+            if (appointment == null)
             {
                 return NotFound();
             }
-            return View(result);
+
+            var model = new UpdateAppointment
+            {
+                AppointmentId = appointment.AppointmentId,
+                DoctorId = appointment.DoctorId,
+                AppointmentDate = appointment.AppointmentDate,
+                Status = appointment.Status
+            };
+
+            var doctors = await doctorService.GetDoctor(cancellationToken);
+
+            ViewBag.Doctors = doctors.Data;
+            ViewBag.Statuses = System.Enum.GetValues<AppointmentStatus>();
+
+            return View(model);
         }
 
-        [HttpPut("UpdateAppointment")]
-        public async Task<IActionResult> UpdateAppointment(int id, UpdateAppointment appointment, CancellationToken cancellationToken)
+        //Edit Appointment
+        [HttpPost]
+        public async Task<IActionResult> EditAppointment(int id, UpdateAppointment appointment, CancellationToken cancellationToken)
         {
-            var result = await appoinmentService.UpdateAppointment(id, appointment, cancellationToken);
-            if (!result.Success)
+            if (!ModelState.IsValid)
             {
-                return StatusCode(result.StatusCode, result.Message);
+                await LoadEditDropdowns(cancellationToken);
+                return View(appointment);
             }
 
-            return View(result);
+            var result = await appoinmentService.UpdateAppointment(
+                id, appointment, cancellationToken);
+
+            if (result.Success)
+            {
+                return RedirectToAction("GetAppointment");
+            }
+
+            ViewBag.ErrorMessage = result.Message;
+
+            await LoadEditDropdowns(cancellationToken);
+
+            return View(appointment);
         }
 
-        [HttpDelete("DeleteAppointment/{id}")]
+        //[HttpDelete("DeleteAppointment/{id}")]
+        //public async Task<IActionResult> DeleteAppointment(int id, CancellationToken cancellationToken)
+        //{
+        //    var result = await appoinmentService.DeleteAppointment(id, cancellationToken);
+        //    if (!result.Success)
+        //    {
+        //        return StatusCode(result.StatusCode, result.Message);
+        //    }
+
+        //    return Ok(result);
+        //}
+
+        [HttpGet]
         public async Task<IActionResult> DeleteAppointment(int id, CancellationToken cancellationToken)
         {
-            var result = await appoinmentService.DeleteAppointment(id, cancellationToken);
-            if (!result.Success)
+            var result = await appoinmentService.GetAppointmentById(
+                id, cancellationToken);
+
+            if (result == null || !result.Success || result.Data == null)
             {
-                return StatusCode(result.StatusCode, result.Message);
+                return NotFound();
             }
 
-            return Ok(result);
+            return View(result.Data);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmDeleteAppointment(int id, CancellationToken cancellationToken)
+        {
+            var result = await appoinmentService.DeleteAppointment(id, cancellationToken);
+
+            if (!result.Success)
+            {
+                return NotFound(result.Message);
+            }
+
+            TempData["SuccessMessage"] = result.Message;
+
+            return RedirectToAction("GetAppointment");
         }
     }
 }

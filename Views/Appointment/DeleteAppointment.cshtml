@@ -1,0 +1,53 @@
+﻿@model MVC_WebApp.Models.Appointment
+
+<h2>Delete Appointment</h2>
+
+<div class="alert alert-danger">
+    Are you sure you want to permanently delete this appointment?
+</div>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Appointment ID</th>
+        <td>@Model.AppointmentId</td>
+    </tr>
+
+    <tr>
+        <th>Patient Name</th>
+        <td>@Model.PatientName</td>
+    </tr>
+
+    <tr>
+        <th>Patient Phone</th>
+        <td>@Model.PatientPhone</td>
+    </tr>
+
+    <tr>
+        <th>Appointment Date</th>
+        <td>@Model.AppointmentDate</td>
+    </tr>
+
+    <tr>
+        <th>Status</th>
+        <td>@Model.Status</td>
+    </tr>
+</table>
+
+<form asp-controller="Appointment"
+      asp-action="ConfirmDeleteAppointment"
+      method="post">
+
+    <input type="hidden"
+           name="id"
+           value="@Model.AppointmentId" />
+
+    <button type="submit" class="btn btn-danger">
+        Yes, Delete
+    </button>
+
+    <a asp-action="GetAppointment"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>

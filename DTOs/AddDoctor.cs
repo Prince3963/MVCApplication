@@ -9,6 +9,9 @@ namespace MVC_WebApp.DTOs
         [StringLength(100)]
         public string FullName { get; set; }
 
+        public string Email { get; set; }
+        public string Password { get; set; }
+
         [Required(ErrorMessage = "Specialization is required")]
         [StringLength(50)]
         public string Specialization { get; set; }

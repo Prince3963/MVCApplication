@@ -37,9 +37,13 @@
 
 	<div class="mb-3">
 		<label asp-for="PateintPhone">PateintPhone</label>
-		<input type="number"
-			   asp-for="PateintPhone"
-			   class="form-control" />
+		<input asp-for="PateintPhone"
+			   type="tel"
+			   class="form-control"
+			   maxlength="10"
+			   minlength="10"
+			   inputmode="numeric"
+			   placeholder="Enter 10 digit mobile number" />
 		<span class="text-danger" asp-validation-for="PateintPhone" />
 	</div>
 

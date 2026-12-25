@@ -116,9 +116,13 @@ namespace MVC_WebApp.Service
         public async Task<HttpResponse<UpdateAppointment>> UpdateAppointment(int id, UpdateAppointment appointment, CancellationToken cancellationToken)
         {
             var response = new HttpResponse<UpdateAppointment>();
+
             try
             {
-                var existingAppointment = await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+                // 1. Get existing appointment
+                var existingAppointment =
+                    await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+
                 if (existingAppointment == null)
                 {
                     response.StatusCode = 404;
@@ -127,7 +131,19 @@ namespace MVC_WebApp.Service
                     return response;
                 }
 
-                var existingDoctor = await doctorRepo.DoctorById(appointment.DoctorId, cancellationToken);
+                // 2. Validate appointment date
+                if (appointment.AppointmentDate <= DateTime.Now)
+                {
+                    response.StatusCode = 400;
+                    response.Message = "Appointment date must be in the future.";
+                    response.Success = false;
+                    return response;
+                }
+
+                // 3. Check doctor
+                var existingDoctor =
+                    await doctorRepo.DoctorById(appointment.DoctorId, cancellationToken);
+
                 if (existingDoctor == null)
                 {
                     response.StatusCode = 404;
@@ -136,52 +152,80 @@ namespace MVC_WebApp.Service
                     return response;
                 }
 
-                existingAppointment.PatientName = appointment.PatientName;
-                existingAppointment.PatientPhone = appointment.PatientPhone;
+                // 4. Check doctor availability
+                if (!existingDoctor.IsAvailable)
+                {
+                    response.StatusCode = 400;
+                    response.Message = "Selected doctor is not available.";
+                    response.Success = false;
+                    return response;
+                }
+
+                // 5. Update appointment fields
                 existingAppointment.AppointmentDate = appointment.AppointmentDate;
                 existingAppointment.Status = appointment.Status;
                 existingAppointment.DoctorId = existingDoctor.Id;
 
-                await appoinmentRepo.UpdateAppointment(existingAppointment, cancellationToken);
+                // 6. Save changes
+                await appoinmentRepo.UpdateAppointment(
+                    existingAppointment, cancellationToken);
 
                 response.StatusCode = 200;
                 response.Message = "Appointment updated successfully.";
                 response.Success = true;
-
-            }catch(Exception ex)
+                response.Data = appointment;
+            }
+            catch (Exception ex)
             {
                 response.StatusCode = 500;
                 response.Message = $"An error occurred while updating the appointment: {ex.Message}";
                 response.Success = false;
             }
+
             return response;
         }
 
         public async Task<HttpResponse<bool>> DeleteAppointment(int id, CancellationToken cancellationToken)
         {
             var response = new HttpResponse<bool>();
+
             try
             {
-                var appointmentExist = await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+                var appointmentExist =
+                    await appoinmentRepo.GetAppointmentById(id, cancellationToken);
+
                 if (appointmentExist == null)
                 {
                     response.StatusCode = 404;
-                    response.Message = "Appointment is not exist";
+                    response.Message = "Appointment does not exist.";
                     response.Success = false;
-
                     return response;
                 }
-                var result = await appoinmentRepo.DeleteAppointment(appointmentExist.AppointmentId, cancellationToken);
 
-                response.Message = "Appointment is successfully deleted";
-                response.Success = true;
+                var result = await appoinmentRepo.DeleteAppointment(
+                    appointmentExist.AppointmentId,
+                    cancellationToken);
+
+                if (!result)
+                {
+                    response.StatusCode = 404;
+                    response.Message = "Appointment could not be deleted.";
+                    response.Success = false;
+                    return response;
+                }
+
                 response.StatusCode = 200;
-            }catch(Exception ex)
+                response.Message = "Appointment successfully deleted.";
+                response.Success = true;
+                response.Data = true;
+            }
+            catch (Exception ex)
             {
                 response.StatusCode = 500;
-                response.Message = $"An error occur while deleting the Appointment: {ex.Message}";
+                response.Message = $"An error occurred while deleting the appointment: {ex.Message}";
                 response.Success = false;
             }
+
             return response;
         }
     }

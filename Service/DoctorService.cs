@@ -23,7 +23,9 @@ namespace MVC_WebApp.Service
                     FullName = doctor.FullName,
                     Specialization = doctor.Specialization,
                     ConsultationFee = doctor.ConsultationFee,
-                    IsAvailable = doctor.IsAvailable
+                    IsAvailable = doctor.IsAvailable,
+                    Email = doctor.Email,
+                    Password = doctor.Password
                 };
 
                 await doctorRepo.AddDoctor(newDoctor, cancellationToken);
@@ -61,6 +63,39 @@ namespace MVC_WebApp.Service
                 response.Success = false;
             }
 
+            return response;
+        }
+
+        public async Task<HttpResponse<Login>> LoginDoctor(Login login, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponse<Login>();
+            try
+            {
+                var existDoctor = await doctorRepo.DoctorByEmail(login.Email, cancellationToken);
+                if (existDoctor == null)
+                {
+                    response.Success = false;
+                    response.Message = "Doctor not found";
+                    response.StatusCode = 404;
+
+                    return response;
+                }
+
+                existDoctor.Email = login.Email;
+                existDoctor.Password =  login.Password;
+
+                response.Success = true;
+                response.Message = "Login Successfull";
+                response.StatusCode = 200;
+
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine($"An error occured : {ex.Message}");
+                response.Message = "Something went wrong";
+                response.StatusCode = 500;
+                response.Success = false;
+            }
             return response;
         }
     }

@@ -6,6 +6,7 @@ namespace MVC_WebApp.Repository.Interfaces
     {
         Task<Doctor> AddDoctor(Doctor doctor, CancellationToken cancellationToken);
         Task<Doctor> DoctorById(int id, CancellationToken cancellationToken);
+        Task<Doctor> DoctorByEmail(string email, CancellationToken cancellationToken);
         Task<List<Doctor>> GetDoctor(CancellationToken cancellationToken);
     }
 }

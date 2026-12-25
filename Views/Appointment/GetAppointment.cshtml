@@ -6,6 +6,13 @@
     <a asp-controller="Appointment" asp-action="BookAppointment" class="btn btn-primary mb-3">Book Appointment</a>
 </div>
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
 <form asp-controller="Appointment"
       asp-action="GetAppointment"
       method="get">
@@ -70,6 +77,8 @@
             <th>Specialization</th>
             <th>Appointment Date</th>
             <th>Status</th>
+            <th>Actions</th>
+            <th>Actions</th>
         </tr>
     </thead>
 
@@ -84,11 +93,29 @@
                     <td>@appointment.PatientName</td>
                     <td>@appointment.PatientPhone</td>
                     <td>@appointment.Doctors?.FullName</td>
+                    <td>@appointment.Doctors?.Email</td>
+                    <td>@appointment.Doctors?.Password</td>
                     <td>@appointment.Doctors?.Specialization</td>
                     <td>
                         @appointment.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
                     </td>
                     <td>@appointment.Status</td>
+                    <td>
+                        <a asp-controller="Appointment"
+                           asp-action="EditAppointment"
+                           asp-route-id="@appointment.AppointmentId"
+                           class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+                    </td>
+                    <td>
+                        <a asp-controller="Appointment"
+                           asp-action="DeleteAppointment"
+                           asp-route-id="@appointment.AppointmentId"
+                           class="btn btn-danger btn-sm">
+                            Delete
+                        </a>
+                    </td>
                 </tr>
             }
         }

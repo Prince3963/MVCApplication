@@ -20,6 +20,12 @@ namespace MVC_WebApp.Repository
             return doctor;
         }
 
+        public async Task<Doctor> DoctorByEmail(string email, CancellationToken cancellationToken)
+        {
+            var result = await dbContext.Doctors.FirstOrDefaultAsync(e => e.Email == email);
+            return result;
+        }
+
         public async Task<Doctor> DoctorById(int id, CancellationToken cancellationToken)
         {
             var result = await dbContext.Doctors.FirstOrDefaultAsync(d => d.Id == id, cancellationToken);

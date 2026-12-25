@@ -10,6 +10,8 @@
 	<thead>
 		<tr>
 			<th>Full Name</th>
+			<th>Email</th>
+			<th>Password</th>
 			<th>Specialization</th>
 			<th>ConsultationFee</th>
 			<th>IsAvailable</th>
@@ -23,6 +25,8 @@
 			{
 				<tr>
 					<td> @doctor.FullName </td>
+					<td> @doctor.Email </td>
+					<td> @doctor.Password </td>
 					<td> @doctor.Specialization </td>
 					<td> @doctor.ConsultationFee </td>
 					<td> @(doctor.IsAvailable ? "Available" : "Not Available") </td>

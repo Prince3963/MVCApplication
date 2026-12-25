@@ -8,5 +8,6 @@ namespace MVC_WebApp.Service.Interface
     {
         Task<HttpResponse<AddDoctor>> AddDoctor(AddDoctor doctor, CancellationToken cancellationToken);
         Task<HttpResponse<List<Doctor>>> GetDoctor(CancellationToken cancellationToken);
+        Task<HttpResponse<Login>> LoginDoctor(Login login, CancellationToken cancellationToken);
     }
 }
